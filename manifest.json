@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Apollo Super Extractor & Multi-Page Auto-Collector",
+  "version": "2.0.1",
+  "description": "Deep API & DOM extractor for Apollo.io with automatic multi-page collection, verified emails, LinkedIn URLs, and complete location data.",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "*://*.apollo.io/*",
+    "http://localhost:8600/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Apollo Super Extractor"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.apollo.io/*"],
+      "js": ["injected.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["*://*.apollo.io/*"],
+      "js": ["content.js"],
+      "world": "ISOLATED",
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Apollo Super Extractor & Email Resolver</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      width: 380px;
+      background: #0F1216;
+      color: #FFFFFF;
+      padding: 16px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #222834;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-logo {
+      background: #DFFE00;
+      color: #000;
+      font-weight: 900;
+      font-size: 14px;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+    }
+    .brand-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .status-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: rgba(223, 254, 0, 0.15);
+      color: #DFFE00;
+      border: 1px solid rgba(223, 254, 0, 0.3);
+    }
+    .grid-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-card {
+      background: #181E27;
+      border: 1px solid #283141;
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 9px;
+      color: #9CA3AF;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+    .stat-val.highlight {
+      color: #DFFE00;
+    }
+    .stat-val.green {
+      color: #10B981;
+    }
+    .stat-val.blue {
+      color: #38BDF8;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn-primary {
+      background: #DFFE00;
+      color: #000000;
+    }
+    .btn-primary:hover {
+      background: #D2F000;
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: #222936;
+      color: #FFFFFF;
+    }
+    .btn-secondary:hover {
+      background: #2E384A;
+    }
+    .btn-resolve {
+      background: #3B82F6;
+      color: #FFFFFF;
+    }
+    .btn-resolve:hover {
+      background: #2563EB;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #374151;
+      color: #9CA3AF;
+      padding: 6px;
+      font-size: 10px;
+    }
+    .btn-outline:hover {
+      background: #1F2937;
+      color: #FFFFFF;
+    }
+    .progress-bar-container {
+      background: #1F2937;
+      border-radius: 4px;
+      height: 6px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .progress-bar-inner {
+      background: #DFFE00;
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .leads-preview {
+      background: #14181F;
+      border: 1px solid #222936;
+      border-radius: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+      padding: 6px;
+      margin-bottom: 10px;
+      font-size: 11px;
+    }
+    .lead-item {
+      padding: 6px 8px;
+      border-bottom: 1px solid #1E2532;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .lead-item:last-child {
+      border-bottom: none;
+    }
+    .lead-name {
+      font-weight: 600;
+      color: #F3F4F6;
+    }
+    .lead-sub {
+      font-size: 10px;
+      color: #9CA3AF;
+    }
+    .lead-loc {
+      font-size: 10px;
+      color: #38BDF8;
+    }
+    .footer {
+      font-size: 10px;
+      color: #6B7280;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <div class="brand-logo">✻</div>
+      <div class="brand-name">Apollo Super Extractor</div>
+    </div>
+    <div class="status-badge" id="liveStatus">v2.3 Ready</div>
+  </div>
+
+  <!-- Live Stats -->
+  <div class="grid-stats">
+    <div class="stat-card">
+      <div class="stat-label">TOTAL LEADS</div>
+      <div class="stat-val highlight" id="leadCount">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">VERIFIED EMAILS</div>
+      <div class="stat-val green" id="emailCount">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">LINKEDIN</div>
+      <div class="stat-val blue" id="linkedinCount">0</div>
+    </div>
+  </div>
+
+  <div class="progress-bar-container" id="progContainer">
+    <div class="progress-bar-inner" id="progBar"></div>
+  </div>
+
+  <!-- Actions -->
+  <div class="actions">
+    <button class="btn btn-primary" id="btnExtractCurrent">
+      ⚡ Extract Current Page
+    </button>
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="btnAuto5">
+        🚀 Auto-Scrape 5 Pages
+      </button>
+      <button class="btn btn-secondary" id="btnAuto10">
+        📦 Auto-Scrape 10 Pages
+      </button>
+    </div>
+    <button class="btn btn-resolve" id="btnResolveEmails" disabled>
+      🔍 Auto-Resolve Verified Emails
+    </button>
+    <button class="btn btn-primary" id="btnDownloadCSV" style="background: #10B981; color: #FFFFFF;" disabled>
+      📥 Download Complete CSV
+    </button>
+  </div>
+
+  <!-- Preview -->
+  <div class="leads-preview" id="previewContainer">
+    <div style="text-align: center; color: #6B7280; padding: 20px 0;">
+      No leads collected yet. Navigate to Apollo and click Extract or Auto-Scrape!
+    </div>
+  </div>
+
+  <div class="footer">
+    <span id="pageInfo">Auto-generates emails & MX checks</span>
+    <button class="btn btn-outline" id="btnClear" style="width: auto; padding: 2px 8px;">Clear All</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
